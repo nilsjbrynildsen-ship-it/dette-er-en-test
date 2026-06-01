@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Golf Scorekort</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Outfit:wght@400;500;600;700&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { background: #14301f; -webkit-tap-highlight-color: transparent; }
+    #root { min-height: 100%; }
+
+    .gs-root {
+      --green:#14301f; --green2:#1d4630; --fair:#2a5d40;
+      --cream:#f4f1e7; --cream2:#ece7d6; --ink:#15241b;
+      --gold:#c9a227; --clay:#b5533a; --line:rgba(20,48,31,.14);
+      font-family:'Outfit',sans-serif; color:var(--ink);
+      min-height:100%; padding:24px 14px 44px;
+      background:radial-gradient(120% 80% at 50% -10%, #245138 0%, var(--green) 55%, #0e2316 100%);
+      display:flex; justify-content:center;
+    }
+    .gs-card { width:100%; max-width:480px; background:var(--cream); border-radius:22px;
+      box-shadow:0 30px 60px -20px rgba(0,0,0,.55), 0 2px 0 rgba(255,255,255,.4) inset;
+      overflow:hidden; position:relative; }
+    .gs-card::before{ content:""; position:absolute; inset:0;
+      background-image:radial-gradient(rgba(20,48,31,.05) 1px, transparent 1px);
+      background-size:14px 14px; pointer-events:none; }
+    .gs-head{ background:linear-gradient(160deg,var(--green2),var(--green));
+      color:var(--cream); padding:24px 24px 22px; position:relative; }
+    .gs-flag{ font-size:13px; letter-spacing:.28em; text-transform:uppercase;
+      color:var(--gold); font-weight:600; margin-bottom:6px; }
+    .gs-title{ font-family:'Fraunces',serif; font-weight:600; font-size:30px; line-height:1; }
+    .gs-sub{ opacity:.7; font-size:14px; margin-top:8px; }
+    .gs-body{ padding:24px; position:relative; }
+
+    .block{ margin-bottom:26px; }
+    .label{ font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+      font-weight:600; color:var(--fair); margin-bottom:12px; }
+
+    .stepwrap{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+    .stepper{ display:inline-flex; align-items:center; background:#fff;
+      border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+    .stepbtn{ width:46px; height:46px; border:none; background:transparent;
+      font-size:24px; color:var(--green); cursor:pointer; transition:.15s; font-family:'Fraunces',serif; }
+    .stepbtn:hover:not(:disabled){ background:var(--cream2); }
+    .stepbtn:disabled{ opacity:.25; cursor:default; }
+    .stepval{ min-width:46px; text-align:center; font-size:22px; font-weight:600; font-family:'Fraunces',serif; }
+    .quickrow{ display:flex; gap:8px; }
+    .chip{ border:1px solid var(--line); background:#fff; padding:9px 16px; border-radius:11px;
+      font-family:'Outfit'; font-weight:600; font-size:14px; cursor:pointer; color:var(--fair); transition:.15s; }
+    .chip-on{ background:var(--green); color:var(--cream); border-color:var(--green); }
+
+    .nameinput{ flex:1; padding:13px 15px; border:1px solid var(--line); border-radius:12px;
+      font-family:'Outfit'; font-size:16px; background:#fff; color:var(--ink); transition:.15s; }
+    .nameinput:focus{ outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,162,39,.18); }
+    .hcpinput{ width:74px; padding:13px 8px; border:1px solid var(--line); border-radius:12px;
+      font-family:'Outfit'; font-size:16px; background:#fff; color:var(--ink); text-align:center; transition:.15s; }
+    .hcpinput:focus{ outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,162,39,.18); }
+    .nrow{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+    .ndot{ width:30px; height:30px; border-radius:50%; flex:0 0 auto;
+      display:grid; place-items:center; color:#fff; font-weight:700; font-size:13px; }
+    .colhint{ display:flex; gap:10px; padding-left:40px; margin-bottom:6px; }
+    .colhint span{ font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--fair); font-weight:600; }
+    .colhint .c1{ flex:1; } .colhint .c2{ width:74px; text-align:center; }
+
+    .btn{ width:100%; border:none; cursor:pointer; font-family:'Outfit';
+      font-weight:600; font-size:17px; padding:16px; border-radius:14px; transition:.18s; }
+    .btn-primary{ background:var(--green); color:var(--cream); letter-spacing:.02em; }
+    .btn-primary:hover{ background:var(--fair); transform:translateY(-1px); }
+    .btn-ghost{ background:transparent; color:var(--fair); border:1px solid var(--line); }
+    .btn-ghost:hover{ background:#fff; }
+
+    .holegrid{ display:flex; flex-direction:column; gap:8px; }
+    .hg-head, .hg-row{ display:grid; grid-template-columns:48px 1fr 1fr; gap:10px; align-items:center; }
+    .hg-head span{ font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+      color:var(--fair); font-weight:600; text-align:center; }
+    .hg-head span:first-child{ text-align:left; }
+    .hnum{ font-family:'Fraunces',serif; font-weight:600; font-size:17px; }
+    .mini{ display:inline-flex; align-items:center; background:#fff; border:1px solid var(--line); border-radius:10px; }
+    .mini button{ width:34px; height:38px; border:none; background:transparent; font-size:18px; color:var(--green); cursor:pointer; }
+    .mini button:hover{ background:var(--cream2); }
+    .mini span{ min-width:30px; text-align:center; font-weight:600; }
+
+    .holebar{ display:flex; align-items:center; justify-content:space-between;
+      background:linear-gradient(150deg,var(--green2),var(--green));
+      color:var(--cream); border-radius:16px; padding:16px 18px; margin-bottom:18px; }
+    .holebar .big{ font-family:'Fraunces',serif; font-size:34px; line-height:1; }
+    .holebar .meta{ text-align:right; font-size:13px; opacity:.85; line-height:1.5; }
+    .holebar .meta b{ color:var(--gold); }
+    .navbtn{ background:rgba(255,255,255,.12); border:none; color:var(--cream);
+      width:42px; height:42px; border-radius:50%; font-size:20px; cursor:pointer; transition:.15s; }
+    .navbtn:hover:not(:disabled){ background:rgba(255,255,255,.25); }
+    .navbtn:disabled{ opacity:.3; cursor:default; }
+
+    .pcard{ display:flex; align-items:center; gap:12px; background:#fff; border:1px solid var(--line);
+      border-radius:16px; padding:13px 14px; margin-bottom:12px; cursor:pointer; user-select:none;
+      transition:transform .08s, box-shadow .15s; }
+    .pcard:active{ transform:scale(.985); }
+    .pcard:hover{ box-shadow:0 6px 20px -10px rgba(20,48,31,.4); }
+    .pname{ font-weight:600; font-size:16px; }
+    .pmeta{ font-size:12.5px; color:var(--fair); margin-top:3px; min-height:16px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .slagbadge{ background:rgba(201,162,39,.18); color:#8a6b14; border-radius:6px;
+      padding:1px 7px; font-weight:700; font-size:11px; }
+    .scorecol{ display:flex; flex-direction:column; align-items:center; gap:3px; }
+    .pscore{ font-family:'Fraunces',serif; font-size:38px; font-weight:600; line-height:1; min-width:42px; text-align:center; }
+    .ptspill{ background:var(--green); color:var(--cream); border-radius:20px; padding:2px 9px; font-size:11px; font-weight:700; }
+    .minus{ width:40px; height:40px; border-radius:50%; border:1px solid var(--line);
+      background:var(--cream); color:var(--green); font-size:22px; cursor:pointer; flex:0 0 auto; }
+    .minus:hover{ background:var(--cream2); }
+    .taphint{ text-align:center; font-size:12px; color:var(--fair); opacity:.7; margin:4px 0 16px; }
+
+    .sumtable{ width:100%; border-collapse:collapse; font-size:13px; }
+    .sumtable th, .sumtable td{ padding:7px 5px; text-align:center; border-bottom:1px solid var(--line); }
+    .sumtable th:first-child, .sumtable td:first-child{ text-align:left; }
+    .sumtable thead th{ font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--fair); }
+    .sumtable thead .hcp{ font-size:10px; font-weight:600; color:var(--gold); display:block; }
+    .sumtable tfoot td{ font-weight:700; border-top:2px solid var(--green); border-bottom:none; padding-top:10px; }
+    .cellpts{ font-size:10px; font-weight:700; color:var(--gold); }
+    .winner{ background:rgba(201,162,39,.16); }
+    .totpts{ font-family:'Fraunces',serif; font-size:20px; }
+    .relpos{ color:var(--clay); } .relneg{ color:var(--fair); }
+    .winrow{ display:flex; align-items:center; gap:12px; background:rgba(201,162,39,.14);
+      border:1px solid rgba(201,162,39,.4); border-radius:14px; padding:14px 16px; margin-bottom:18px; }
+    .trophy{ font-size:26px; }
+    .legend{ font-size:11px; color:var(--fair); opacity:.7; margin-top:14px; line-height:1.5; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const termFor = (strokes, par) => {
+      if (!strokes) return "";
+      const d = strokes - par;
+      if (d <= -3) return "Albatross";
+      if (d === -2) return "Eagle";
+      if (d === -1) return "Birdie";
+      if (d === 0) return "Par";
+      if (d === 1) return "Bogey";
+      if (d === 2) return "Dobbelbogey";
+      return `+${d}`;
+    };
+
+    const fmtRel = (n) => (n === 0 ? "E" : n > 0 ? `+${n}` : `${n}`);
+
+    const PALETTE = ["#c9a227", "#3f8f6b", "#b5533a", "#5b6cb0", "#8a6fb0", "#4a9aa8"];
+
+    function GolfScore() {
+      const [step, setStep] = useState("setup"); // setup | course | play | summary
+      const [numPlayers, setNumPlayers] = useState(2);
+      const [numHoles, setNumHoles] = useState(9);
+      const [players, setPlayers] = useState(["", ""]);
+      const [handicaps, setHandicaps] = useState(["", ""]);
+      const [holes, setHoles] = useState(
+        Array.from({ length: 9 }, (_, i) => ({ par: 4, index: i + 1 }))
+      );
+      const [scores, setScores] = useState({});
+      const [cur, setCur] = useState(0);
+
+      const setPlayerCount = (n) => {
+        n = Math.max(1, Math.min(8, n));
+        setNumPlayers(n);
+        setPlayers((prev) => {
+          const next = [...prev];
+          while (next.length < n) next.push("");
+          next.length = n;
+          return next;
+        });
+        setHandicaps((prev) => {
+          const next = [...prev];
+          while (next.length < n) next.push("");
+          next.length = n;
+          return next;
+        });
+      };
+
+      const setHoleCount = (n) => {
+        n = Math.max(1, Math.min(18, n));
+        setNumHoles(n);
+        setHoles((prev) => {
+          const next = [...prev];
+          while (next.length < n) next.push({ par: 4, index: next.length + 1 });
+          next.length = n;
+          return next;
+        });
+      };
+
+      const updateHole = (i, key, val) => {
+        setHoles((prev) => prev.map((h, idx) => (idx === i ? { ...h, [key]: val } : h)));
+      };
+
+      const getScore = (hole, p) => (scores[hole] ? scores[hole][p] || 0 : 0);
+      const bump = (hole, p, delta) => {
+        setScores((prev) => {
+          const row = prev[hole] ? [...prev[hole]] : Array(numPlayers).fill(0);
+          row[p] = Math.max(0, (row[p] || 0) + delta);
+          return { ...prev, [hole]: row };
+        });
+      };
+
+      // Tilleggsslag fordelt etter hullets index (18-skala)
+      const extraStrokes = (hcp, holeIndex) => {
+        const h = parseInt(hcp, 10);
+        if (!h || h <= 0) return 0;
+        const base = Math.floor(h / 18);
+        const rem = h % 18;
+        return base + (holeIndex <= rem ? 1 : 0);
+      };
+
+      // Stableford-poeng for ett hull
+      const pointsFor = (strokes, hcp, hole) => {
+        if (!strokes) return null;
+        const net = strokes - extraStrokes(hcp, hole.index);
+        const diff = net - hole.par;
+        return Math.max(0, 2 - diff);
+      };
+
+      const startRound = () => {
+        setScores({});
+        setCur(0);
+        setStep("play");
+      };
+
+      const totalsFor = (p) => {
+        let strokes = 0, relPar = 0, played = 0, points = 0;
+        holes.forEach((h, i) => {
+          const s = getScore(i, p);
+          if (s > 0) {
+            strokes += s;
+            relPar += s - h.par;
+            points += pointsFor(s, handicaps[p], h);
+            played += 1;
+          }
+        });
+        return { strokes, relPar, played, points };
+      };
+
+      const coursePar = holes.reduce((a, h) => a + h.par, 0);
+
+      const Stepper = ({ value, onChange, min = 1, max = 18, quick }) => (
+        <div className="stepwrap">
+          <div className="stepper">
+            <button className="stepbtn" onClick={() => onChange(value - 1)} disabled={value <= min}>−</button>
+            <span className="stepval">{value}</span>
+            <button className="stepbtn" onClick={() => onChange(value + 1)} disabled={value >= max}>+</button>
+          </div>
+          {quick && (
+            <div className="quickrow">
+              {quick.map((q) => (
+                <button key={q} className={`chip ${value === q ? "chip-on" : ""}`} onClick={() => onChange(q)}>
+                  {q}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+
+      return (
+        <div className="gs-root">
+          <div className="gs-card">
+            <div className="gs-head">
+              <div className="gs-flag">⛳ Scorekort</div>
+              <div className="gs-title">
+                {step === "setup" && "Ny runde"}
+                {step === "course" && "Bane & par"}
+                {step === "play" && `Hull ${cur + 1} av ${numHoles}`}
+                {step === "summary" && "Resultat"}
+              </div>
+              <div className="gs-sub">
+                {step === "setup" && "Spillere, handicap og antall hull"}
+                {step === "course" && `Par og index · Banens par ${coursePar}`}
+                {step === "play" && `${numPlayers} spillere · ${numHoles} hull`}
+                {step === "summary" && `Stableford-poeng · Banens par ${coursePar}`}
+              </div>
+            </div>
+
+            <div className="gs-body">
+              {/* ── SETUP ── */}
+              {step === "setup" && (
+                <>
+                  <div className="block">
+                    <div className="label">Antall spillere</div>
+                    <Stepper value={numPlayers} onChange={setPlayerCount} min={1} max={8} />
+                  </div>
+
+                  <div className="block">
+                    <div className="label">Antall hull</div>
+                    <Stepper value={numHoles} onChange={setHoleCount} min={1} max={18} quick={[9, 18]} />
+                  </div>
+
+                  <div className="block">
+                    <div className="label">Spillere</div>
+                    <div className="colhint">
+                      <span className="c1">Navn</span>
+                      <span className="c2">HCP</span>
+                    </div>
+                    {players.map((p, i) => (
+                      <div className="nrow" key={i}>
+                        <div className="ndot" style={{ background: PALETTE[i % PALETTE.length] }}>{i + 1}</div>
+                        <input className="nameinput" placeholder={`Spiller ${i + 1}`} value={p}
+                          onChange={(e) => setPlayers((prev) => prev.map((x, idx) => (idx === i ? e.target.value : x)))} />
+                        <input className="hcpinput" type="number" inputMode="numeric" placeholder="0" value={handicaps[i]}
+                          onChange={(e) => setHandicaps((prev) => prev.map((x, idx) => (idx === i ? e.target.value : x)))} />
+                      </div>
+                    ))}
+                  </div>
+
+                  <button className="btn btn-primary" onClick={() => setStep("course")}>Videre →</button>
+                </>
+              )}
+
+              {/* ── COURSE / PAR / INDEX ── */}
+              {step === "course" && (
+                <>
+                  <div className="block">
+                    <div className="holegrid">
+                      <div className="hg-head"><span>Hull</span><span>Par</span><span>Index</span></div>
+                      {holes.map((h, i) => (
+                        <div className="hg-row" key={i}>
+                          <span className="hnum">{i + 1}</span>
+                          <div className="mini" style={{ justifySelf: "center" }}>
+                            <button onClick={() => updateHole(i, "par", Math.max(3, h.par - 1))}>−</button>
+                            <span>{h.par}</span>
+                            <button onClick={() => updateHole(i, "par", Math.min(6, h.par + 1))}>+</button>
+                          </div>
+                          <div className="mini" style={{ justifySelf: "center" }}>
+                            <button onClick={() => updateHole(i, "index", Math.max(1, h.index - 1))}>−</button>
+                            <span>{h.index}</span>
+                            <button onClick={() => updateHole(i, "index", Math.min(18, h.index + 1))}>+</button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <button className="btn btn-primary" onClick={startRound} style={{ marginBottom: 10 }}>Start runde ⛳</button>
+                  <button className="btn btn-ghost" onClick={() => setStep("setup")}>← Tilbake</button>
+                </>
+              )}
+
+              {/* ── PLAY (clicker) ── */}
+              {step === "play" && (
+                <>
+                  <div className="holebar">
+                    <button className="navbtn" onClick={() => setCur((c) => Math.max(0, c - 1))} disabled={cur === 0}>‹</button>
+                    <div style={{ textAlign: "center" }}>
+                      <div style={{ fontSize: 11, letterSpacing: ".18em", opacity: .7 }}>HULL</div>
+                      <div className="big">{cur + 1}</div>
+                    </div>
+                    <div className="meta">Par <b>{holes[cur].par}</b><br />Index <b>{holes[cur].index}</b></div>
+                    <button className="navbtn" onClick={() => setCur((c) => Math.min(numHoles - 1, c + 1))} disabled={cur === numHoles - 1}>›</button>
+                  </div>
+
+                  <div className="taphint">Trykk på kortet for å registrere et slag</div>
+
+                  {players.map((p, i) => {
+                    const s = getScore(cur, i);
+                    const extra = extraStrokes(handicaps[i], holes[cur].index);
+                    const net = s ? s - extra : 0;
+                    const pts = pointsFor(s, handicaps[i], holes[cur]);
+                    return (
+                      <div className="pcard" key={i} onClick={() => bump(cur, i, 1)}>
+                        <div className="ndot" style={{ background: PALETTE[i % PALETTE.length] }}>{i + 1}</div>
+                        <div style={{ flex: 1 }}>
+                          <div className="pname">{p || `Spiller ${i + 1}`}</div>
+                          <div className="pmeta">
+                            {extra > 0 && <span className="slagbadge">+{extra} slag</span>}
+                            {s > 0 ? `${termFor(s, holes[cur].par)} · netto ${net}` : (extra > 0 ? "" : "—")}
+                          </div>
+                        </div>
+                        <div className="scorecol">
+                          <div className="pscore">{s || "–"}</div>
+                          {s > 0 && <div className="ptspill">{pts} p</div>}
+                        </div>
+                        <button className="minus" onClick={(e) => { e.stopPropagation(); bump(cur, i, -1); }}>−</button>
+                      </div>
+                    );
+                  })}
+
+                  <div style={{ marginTop: 16 }}>
+                    {cur === numHoles - 1 ? (
+                      <button className="btn btn-primary" onClick={() => setStep("summary")}>Se resultat →</button>
+                    ) : (
+                      <button className="btn btn-primary" onClick={() => setCur((c) => c + 1)}>Neste hull →</button>
+                    )}
+                  </div>
+                </>
+              )}
+
+              {/* ── SUMMARY ── */}
+              {step === "summary" && (() => {
+                const totals = players.map((_, i) => totalsFor(i));
+                const anyPlayed = totals.some((t) => t.played > 0);
+                const bestPts = Math.max(...totals.map((t) => (t.played ? t.points : -1)));
+                const winners = totals.map((t, i) => ({ i, t }))
+                  .filter((x) => anyPlayed && x.t.points === bestPts && x.t.played > 0)
+                  .map((x) => x.i);
+                return (
+                  <>
+                    {winners.length > 0 && (
+                      <div className="winrow">
+                        <span className="trophy">🏆</span>
+                        <div>
+                          <div style={{ fontWeight: 700 }}>
+                            {winners.map((w) => players[w] || `Spiller ${w + 1}`).join(" & ")}
+                          </div>
+                          <div style={{ fontSize: 13, color: "var(--fair)" }}>
+                            {bestPts} poeng · {totals[winners[0]].strokes} slag
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div style={{ overflowX: "auto" }}>
+                      <table className="sumtable">
+                        <thead>
+                          <tr>
+                            <th>Hull</th><th>Par</th><th>Idx</th>
+                            {players.map((p, i) => (
+                              <th key={i}>
+                                {(p || `S${i + 1}`).slice(0, 6)}
+                                <span className="hcp">hcp {parseInt(handicaps[i], 10) || 0}</span>
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {holes.map((h, hi) => (
+                            <tr key={hi}>
+                              <td>{hi + 1}</td><td>{h.par}</td><td>{h.index}</td>
+                              {players.map((_, pi) => {
+                                const s = getScore(hi, pi);
+                                const pts = pointsFor(s, handicaps[pi], h);
+                                return (
+                                  <td key={pi}>
+                                    {s || "–"}
+                                    {s > 0 && <div className="cellpts">{pts} p</div>}
+                                  </td>
+                                );
+                              })}
+                            </tr>
+                          ))}
+                        </tbody>
+                        <tfoot>
+                          <tr>
+                            <td>Sum</td><td>{coursePar}</td><td></td>
+                            {totals.map((t, i) => (
+                              <td key={i} className={winners.includes(i) ? "winner" : ""}>
+                                <div>{t.strokes || "–"} slag</div>
+                                <div className="totpts">{t.played ? t.points : 0} p</div>
+                              </td>
+                            ))}
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+
+                    <div className="legend">
+                      Tilleggsslag fordeles etter hullenes index ut fra hver spillers handicap.
+                      Poeng er Stableford: netto par = 2 p, birdie = 3 p, bogey = 1 p osv.
+                    </div>
+
+                    <div style={{ marginTop: 22 }}>
+                      <button className="btn btn-ghost" onClick={() => setStep("play")} style={{ marginBottom: 10 }}>← Tilbake til runden</button>
+                      <button className="btn btn-primary" onClick={() => { setScores({}); setCur(0); setStep("setup"); }}>Ny runde</button>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<GolfScore />);
+  </script>
+</body>
+</html>
